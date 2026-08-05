@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Akira Photoboot - Illustrated Frames</title>
+  <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    body {
+      background-color: #0d0f17;
+      color: #ffffff;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px 15px;
+    }
+
+    .brand-header {
+      font-family: 'Pacifico', cursive;
+      font-size: 38px;
+      margin-bottom: 15px;
+      text-align: center;
+      background: linear-gradient(90deg, #ff758c, #ff7eb3, #7afcff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .app-container {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 25px;
+      justify-content: center;
+      max-width: 1200px;
+      width: 100%;
+    }
+
+    /* Panel Kiri */
+    .left-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      width: 420px;
+      max-width: 100%;
+    }
+
+    .video-card {
+      position: relative;
+      width: 100%;
+      height: 260px;
+      background: #000;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 2px solid #232433;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+    }
+
+    video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform: scaleX(-1);
+    }
+
+    .countdown-overlay {
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 80px;
+      font-weight: 800;
+      color: #fff;
+      text-shadow: 0 0 20px rgba(0,0,0,0.8);
+      display: none;
+    }
+
+    /* Selector Bingkai */
+    .template-selector {
+      background: #161722;
+      border-radius: 16px;
+      padding: 14px;
+      border: 1px solid #28293d;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .selector-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .selector-header h3 {
+      font-size: 13px;
+      color: #ccc;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .category-tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      scrollbar-width: thin;
+    }
+
+    .tab-btn {
+      background: #222436;
+      color: #aaa;
+      border: none;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.2s;
+    }
+
+    .tab-btn.active, .tab-btn:hover {
+      background: #ff3e6c;
+      color: #fff;
+    }
+
+    .template-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      max-height: 200px;
+      overflow-y: auto;
+      padding-right: 4px;
+      scrollbar-width: thin;
+    }
+
+    .tpl-card {
+      background: #222436;
+      border: 2px solid transparent;
+      border-radius: 8px;
+      padding: 8px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: all 0.2s ease;
+    }
+
+    .tpl-card.active {
+      border-color: #ff3e6c;
+      background: #2d2638;
+    }
+
+    .tpl-swatch {
+      width: 28px;
+      height: 38px;
+      border-radius: 4px;
+      flex-shrink: 0;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+    }
+
+    .tpl-info {
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .tpl-name {
+      font-size: 11px;
+      font-weight: 700;
+      color: #fff;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+      overflow: hidden;
+    }
+
+    .tpl-cat {
+      font-size: 9px;
+      color: #888;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn {
+      padding: 12px;
+      border: none;
+      border-radius: 30px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-main {
+      flex: 2;
+      background: linear-gradient(135deg, #ff3e6c, #ff758c);
+      color: white;
+    }
+
+    .btn-main:disabled { background: #444; cursor: not-allowed; }
+
+    .btn-reset {
+      flex: 1;
+      background: #222436;
+      color: #ccc;
+    }
+
+    /* Panel Kanan (Strip Preview) */
+    .right-panel {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .strip-wrapper {
+      width: 250px;
+      padding: 16px 16px 20px 16px;
+      border-radius: 12px;
+      box-shadow: 0 15px 35px rgba(0,0,0,0.8);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      position: relative;
+      overflow: hidden;
+      transition: background 0.3s ease;
+    }
+
+    .strip-slot {
+      width: 100%;
+      height: 135px;
+      background: #111;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      position: relative;
+      border-radius: 6px;
+      z-index: 2;
+      border: 3px solid #fff;
+    }
+
+    .strip-slot img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .slot-label {
+      font-size: 12px;
+      color: #666;
+      font-weight: 600;
+    }
+
+    /* Container Ilustrasi Kartun di Atas Bingkai */
+    .illustration-layer {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    .strip-footer-title {
+      font-family: 'Pacifico', cursive;
+      text-align: center;
+      margin-top: 6px;
+      font-size: 18px;
+      position: relative;
+      z-index: 4;
+    }
+
+    .strip-footer-date {
+      text-align: center;
+      font-size: 9px;
+      opacity: 0.8;
+      position: relative;
+      z-index: 4;
+    }
+
+    .btn-download {
+      width: 100%;
+      background: #25d366;
+      color: #fff;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 30px;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      display: none;
+      box-shadow: 0 4px 15px rgba(37, 211, 102, 0.4);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="brand-header">Akira Photoboot</div>
+
+  <div class="app-container">
+    <div class="left-panel">
+      <div class="video-card">
+        <video id="webcam" autoplay playsinline></video>
+        <div id="countdown" class="countdown-overlay">3</div>
+      </div>
+
+      <div class="template-selector">
+        <div class="selector-header">
+          <h3>Pilih Tema Ilustrasi (3 Foto)</h3>
+        </div>
+
+        <div class="category-tabs">
+          <button class="tab-btn active" onclick="filterCategory('all', this)">Semua</button>
+          <button class="tab-btn" onclick="filterCategory('hutan', this)">🌿 Hutan & Harimau</button>
+          <button class="tab-btn" onclick="filterCategory('pasir', this)">🌵 Pasir & Jerami</button>
+          <button class="tab-btn" onclick="filterCategory('laut', this)">🧜‍♀️ Laut & Duyung</button>
+          <button class="tab-btn" onclick="filterCategory('polos', this)">⚪ Polos / Minimalis</button>
+        </div>
+
+        <div id="templateGrid" class="template-grid"></div>
+      </div>
+
+      <div class="btn-group">
+        <button id="btnCapture" class="btn btn-main">📸 Cekrek (Foto 1/3)</button>
+        <button id="btnReset" class="btn btn-reset">🔄 Reset</button>
+      </div>
+    </div>
+
+    <!-- Live Photo Strip Preview -->
+    <div class="right-panel">
+      <div id="stripWrapper" class="strip-wrapper">
+        <div class="strip-slot" id="slot-0">
+          <span class="slot-label">Foto 1</span>
+          <img id="img-0" style="display:none;" />
+        </div>
+        <div class="strip-slot" id="slot-1">
+          <span class="slot-label">Foto 2</span>
+          <img id="img-1" style="display:none;" />
+        </div>
+        <div class="strip-slot" id="slot-2">
+          <span class="slot-label">Foto 3</span>
+          <img id="img-2" style="display:none;" />
+        </div>
+
+        <!-- Layer Gambar Ilustrasi Kartun -->
+        <svg id="illustrationSvg" class="illustration-layer" viewBox="0 0 250 560" preserveAspectRatio="none"></svg>
+
+        <div>
+          <div id="footerTitle" class="strip-footer-title">Akira Photoboot</div>
+          <div id="footerDate" class="strip-footer-date"></div>
+        </div>
+      </div>
+
+      <button id="btnDownload" class="btn-download">📥 Unduh Photo Strip (PNG)</button>
+    </div>
+  </div>
+
+  <canvas id="exportCanvas" style="display:none;"></canvas>
+
+  <script>
+    // --- DATABASE ILUSTRASI SVG KARTUN UNTUK BINGKAI ---
+    const THEME_ILLUSTRATIONS = {
+      // 1. NUANSA BAWAH LAUT & DUYUNG (Sejenis contoh gambar)
+      laut: `
+        <!-- Mermaid Kiri Bawah -->
+        <g transform="translate(-10, 410) scale(0.85)">
+          <path d="M 30 110 C 20 80, 50 50, 45 30 C 40 10, 65 0, 70 20 C 75 40, 60 70, 75 90 C 85 105, 100 115, 85 125 C 70 135, 30 130, 30 110 Z" fill="#20b2aa" />
+          <path d="M 20 115 Q 5 100 0 120 Q 20 125 35 120 Z" fill="#008080" />
+          <path d="M 20 118 Q 5 135 15 145 Q 30 130 35 122 Z" fill="#008080" />
+          <circle cx="58" cy="25" r="14" fill="#ffdbac" />
+          <path d="M 44 20 C 40 0, 75 -5, 75 22 C 60 10, 50 10, 44 20 Z" fill="#ff4500" />
+          <path d="M 50 32 Q 58 38 66 32" fill="none" stroke="#e65c00" stroke-width="3" />
+        </g>
+        <!-- Peti Harta Karun & Ikan Kanan Bawah -->
+        <g transform="translate(165, 435) scale(0.75)">
+          <rect x="0" y="30" width="80" height="50" rx="5" fill="#8b4513" stroke="#5c2e0b" stroke-width="3"/>
+          <path d="M -5 30 Q 40 0 85 30 Z" fill="#a0522d" stroke="#5c2e0b" stroke-width="3"/>
+          <circle cx="40" cy="45" r="6" fill="#ffd700" />
+          <circle cx="20" cy="70" r="10" fill="#ffd700" />
+          <circle cx="35" cy="75" r="8" fill="#ffd700" />
+        </g>
+        <!-- Ikan Tropis Kuning Kanan Atas -->
+        <g transform="translate(185, 30) scale(0.7)">
+          <path d="M 10 20 Q 35 0 60 20 Q 35 40 10 20 Z" fill="#ffd700" />
+          <polygon points="60,20 80,5 80,35" fill="#ff8c00" />
+          <line x1="30" y1="5" x2="30" y2="35" stroke="#111" stroke-width="3" />
+          <line x1="45" y1="7" x2="45" y2="33" stroke="#111" stroke-width="3" />
+          <circle cx="22" cy="16" r="3" fill="#000" />
+        </g>
+        <!-- Gelembung Air -->
+        <circle cx="25" cy="180" r="6" fill="rgba(255,255,255,0.6)" />
+        <circle cx="215" cy="240" r="8" fill="rgba(255,255,255,0.6)" />
+        <circle cx="30" cy="340" r="5" fill="rgba(255,255,255,0.6)" />
+      `,
+
+      // 2. NUANSA HUTAN & HARIMAU (Jungle & Tiger)
+      hutan: `
+        <!-- Daun Tropis / Monstera Kiri Atas -->
+        <g transform="translate(-15, -10) scale(0.8)">
+          <path d="M 10 10 Q 70 -10 90 60 Q 30 80 10 10 Z" fill="#2d6a4f" />
+          <path d="M 20 30 Q 90 20 100 100 Q 40 100 20 30 Z" fill="#52b788" />
+        </g>
+        <!-- Daun Tropis Kanan Atas -->
+        <g transform="translate(170, -10) scale(0.8)">
+          <path d="M 80 10 Q 20 -10 0 60 Q 60 80 80 10 Z" fill="#1b4332" />
+        </g>
+        <!-- Kartun Harimau Kiri Bawah -->
+        <g transform="translate(5, 420) scale(0.75)">
+          <!-- Kepala & Telinga -->
+          <circle cx="45" cy="40" r="12" fill="#d97706" />
+          <circle cx="85" cy="40" r="12" fill="#d97706" />
+          <circle cx="65" cy="55" r="32" fill="#f59e0b" />
+          <ellipse cx="65" cy="65" rx="16" ry="12" fill="#fff" />
+          <!-- Mata & Hidung -->
+          <circle cx="53" cy="50" r="4" fill="#000" />
+          <circle cx="77" cy="50" r="4" fill="#000" />
+          <polygon points="65,58 60,64 70,64" fill="#d97706" />
+          <!-- Garis Loreng -->
+          <path d="M 65 25 L 65 35 M 50 30 L 58 35 M 80 30 L 72 35 M 38 52 L 46 54 M 92 52 L 84 54" stroke="#000" stroke-width="3" stroke-linecap="round" />
+        </g>
+        <!-- Semak-semak & Sulur Kanan Bawah -->
+        <g transform="translate(150, 440) scale(0.85)">
+          <path d="M 10 50 Q 30 10 50 50 Q 70 10 90 50 Z" fill="#40916c" />
+          <path d="M -10 60 Q 25 30 60 70 Z" fill="#74c69d" />
+        </g>
+      `,
+
+      // 3. NUANSA PADANG PASIR & JERAMI (Desert & Hay)
+      pasir: `
+        <!-- Bukit Pasir Bawah -->
+        <path d="M 0 470 Q 80 430 160 480 Q 210 450 250 470 L 250 560 L 0 560 Z" fill="#e5a93c" opacity="0.8" />
+        <!-- Kaktus Kiri Bawah -->
+        <g transform="translate(12, 410) scale(0.75)">
+          <rect x="25" y="10" width="16" height="70" rx="8" fill="#2d6a4f" />
+          <path d="M 10 35 L 25 35 L 25 45 L 10 45 L 10 20 L 18 20" fill="none" stroke="#2d6a4f" stroke-width="8" stroke-linejoin="round" stroke-linecap="round" />
+          <path d="M 55 45 L 40 45 L 40 55 L 55 55 L 55 30 L 47 30" fill="none" stroke="#2d6a4f" stroke-width="8" stroke-linejoin="round" stroke-linecap="round" />
+        </g>
+        <!-- Gulungan Jerami (Hay Bale) Kanan Bawah -->
+        <g transform="translate(165, 445) scale(0.8)">
+          <ellipse cx="35" cy="35" rx="30" ry="22" fill="#d97706" />
+          <ellipse cx="55" cy="35" rx="10" ry="22" fill="#b45309" />
+          <!-- Tali Jerami -->
+          <line x1="20" y1="14" x2="20" y2="56" stroke="#78350f" stroke-width="3" />
+          <line x1="38" y1="13" x2="38" y2="57" stroke="#78350f" stroke-width="3" />
+          <!-- Serat Jerami -->
+          <line x1="5" y1="30" x2="25" y2="28" stroke="#fef08a" stroke-width="2" />
+          <line x1="12" y1="42" x2="32" y2="40" stroke="#fef08a" stroke-width="2" />
+        </g>
+        <!-- Matahari Terik Kanan Atas -->
+        <circle cx="215" cy="35" r="22" fill="#f59e0b" opacity="0.8" />
+        <circle cx="215" cy="35" r="16" fill="#fef08a" />
+      `,
+
+      // 4. POLOS / MINIMALIS (Tanpa Ilustrasi Kartun)
+      polos: ``
+    };
+
+    // --- TEMPLATE LIST ---
+    const TEMPLATES = [
+      // Hutan & Harimau
+      { id: 1, name: 'Hutan Tropis Harimau', category: 'hutan', bg: '#132a13', text: '#ecf39e', frameBorder: '#31572c', illu: 'hutan' },
+      { id: 2, name: 'Safari Cream Tiger', category: 'hutan', bg: '#fdf0d5', text: '#660708', frameBorder: '#386641', illu: 'hutan' },
+      
+      // Pasir & Jerami
+      { id: 3, name: 'Gurun Pasir & Jerami', category: 'pasir', bg: '#fefae0', text: '#bc6c25', frameBorder: '#dda15e', illu: 'pasir' },
+      { id: 4, name: 'Wild West Sunset', category: 'pasir', bg: '#ddb892', text: '#7f5539', frameBorder: '#b08968', illu: 'pasir' },
+
+      // Laut & Duyung
+      { id: 5, name: 'Bawah Laut & Duyung', category: 'laut', bg: '#e0f7fa', text: '#006064', frameBorder: '#4dd0e1', illu: 'laut' },
+      { id: 6, name: 'Deep Ocean Mermaid', category: 'laut', bg: '#002855', text: '#90e0ef', frameBorder: '#0077b6', illu: 'laut' },
+
+      // Polos / Minimalis
+      { id: 7, name: 'Polos Putih Clean', category: 'polos', bg: '#ffffff', text: '#111111', frameBorder: '#e0e0e0', illu: 'polos' },
+      { id: 8, name: 'Polos Cream Vintage', category: 'polos', bg: '#f4ebd9', text: '#4a3b32', frameBorder: '#d5c7b3', illu: 'polos' },
+      { id: 9, name: 'Polos Hitam Charcoal', category: 'polos', bg: '#18181b', text: '#ffffff', frameBorder: '#27272a', illu: 'polos' },
+      { id: 10, name: 'Polos Soft Pink', category: 'polos', bg: '#ffe5ec', text: '#c9184a', frameBorder: '#ffb3c1', illu: 'polos' }
+    ];
+
+    const video = document.getElementById('webcam');
+    const btnCapture = document.getElementById('btnCapture');
+    const btnReset = document.getElementById('btnReset');
+    const btnDownload = document.getElementById('btnDownload');
+    const countdownEl = document.getElementById('countdown');
+    const stripWrapper = document.getElementById('stripWrapper');
+    const illustrationSvg = document.getElementById('illustrationSvg');
+    const footerTitle = document.getElementById('footerTitle');
+    const footerDate = document.getElementById('footerDate');
+    const exportCanvas = document.getElementById('exportCanvas');
+    const templateGrid = document.getElementById('templateGrid');
+
+    let currentSlot = 0;
+    const capturedPhotos = [null, null, null];
+    let selectedTplId = 1;
+    const BRAND_NAME = "Akira Photoboot";
+
+    const todayStr = new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+    footerDate.textContent = todayStr;
+
+    // Render Grid Selector
+    function renderTemplateGrid(category = 'all') {
+      templateGrid.innerHTML = '';
+      const filtered = category === 'all' ? TEMPLATES : TEMPLATES.filter(t => t.category === category);
+
+      filtered.forEach(t => {
+        const card = document.createElement('div');
+        card.className = `tpl-card ${t.id === selectedTplId ? 'active' : ''}`;
+        card.onclick = () => selectTemplate(t.id, card);
+
+        let iconTag = '🎨';
+        if (t.category === 'hutan') iconTag = '🐯';
+        if (t.category === 'pasir') iconTag = '🌵';
+        if (t.category === 'laut') iconTag = '🧜‍♀️';
+        if (t.category === 'polos') iconTag = '⚪';
+
+        card.innerHTML = `
+          <div class="tpl-swatch" style="background:${t.bg}; color:${t.text}; border:1px solid ${t.frameBorder}">
+            ${iconTag}
+          </div>
+          <div class="tpl-info">
+            <span class="tpl-name">${t.name}</span>
+            <span class="tpl-cat">${t.category.toUpperCase()}</span>
+          </div>
+        `;
+        templateGrid.appendChild(card);
+      });
+    }
+
+    function filterCategory(cat, btn) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderTemplateGrid(cat);
+    }
+
+    // Terapkan Bingkai Ke Live Preview
+    function selectTemplate(id, cardEl) {
+      selectedTplId = id;
+      const t = TEMPLATES.find(x => x.id === id);
+      if (!t) return;
+
+      document.querySelectorAll('.tpl-card').forEach(c => c.classList.remove('active'));
+      if(cardEl) cardEl.classList.add('active');
+
+      stripWrapper.style.background = t.bg;
+      footerTitle.style.color = t.text;
+      footerDate.style.color = t.text;
+
+      // Render Ilustrasi Kartun SVG
+      illustrationSvg.innerHTML = THEME_ILLUSTRATIONS[t.illu] || '';
+
+      // Update Border Foto
+      for (let i = 0; i < 3; i++) {
+        const slot = document.getElementById(`slot-${i}`);
+        slot.style.borderColor = t.frameBorder;
+      }
+    }
+
+    // Kamera Setup
+    async function initCamera() {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ video: { width: 1280, height: 720 }, audio: false });
+        video.srcObject = stream;
+      } catch (err) {
+        alert("Kamera tidak dapat diakses! Pastikan izin kamera telah diberikan.");
+      }
+    }
+
+    function startCountdown(seconds) {
+      return new Promise((resolve) => {
+        countdownEl.style.display = 'block';
+        let count = seconds;
+        countdownEl.textContent = count;
+        const interval = setInterval(() => {
+          count--;
+          if (count > 0) {
+            countdownEl.textContent = count;
+          } else {
+            clearInterval(interval);
+            countdownEl.style.display = 'none';
+            resolve();
+          }
+        }, 1000);
+      });
+    }
+
+    function captureSnapshot() {
+      const tempCanvas = document.createElement('canvas');
+      tempCanvas.width = 600;
+      tempCanvas.height = 400;
+      const ctx = tempCanvas.getContext('2d');
+      ctx.translate(tempCanvas.width, 0);
+      ctx.scale(-1, 1);
+      ctx.drawImage(video, 0, 0, tempCanvas.width, tempCanvas.height);
+      return tempCanvas.toDataURL('image/png');
+    }
+
+    btnCapture.addEventListener('click', async () => {
+      if (currentSlot >= 3) return;
+      btnCapture.disabled = true;
+
+      await startCountdown(3);
+
+      video.style.opacity = '0.3';
+      setTimeout(() => video.style.opacity = '1', 150);
+
+      const photoDataUrl = captureSnapshot();
+      capturedPhotos[currentSlot] = photoDataUrl;
+
+      const imgEl = document.getElementById(`img-${currentSlot}`);
+      const slotEl = document.getElementById(`slot-${currentSlot}`);
+      imgEl.src = photoDataUrl;
+      imgEl.style.display = 'block';
+      slotEl.querySelector('.slot-label').style.display = 'none';
+
+      currentSlot++;
+
+      if (currentSlot < 3) {
+        btnCapture.textContent = `📸 Cekrek (Foto ${currentSlot + 1}/3)`;
+        btnCapture.disabled = false;
+      } else {
+        btnCapture.textContent = '✅ Sesi Foto Selesai';
+        btnCapture.disabled = true;
+        btnDownload.style.display = 'block';
+      }
+    });
+
+    btnReset.addEventListener('click', () => {
+      currentSlot = 0;
+      for (let i = 0; i < 3; i++) {
+        capturedPhotos[i] = null;
+        const slotEl = document.getElementById(`slot-${i}`);
+        document.getElementById(`img-${i}`).style.display = 'none';
+        slotEl.querySelector('.slot-label').style.display = 'block';
+      }
+      btnCapture.textContent = '📸 Cekrek (Foto 1/3)';
+      btnCapture.disabled = false;
+      btnDownload.style.display = 'none';
+    });
+
+    // --- DOWNLOAD CANVAS ENGINE (Renders exact SVG Vector overlay to PNG) ---
+    btnDownload.addEventListener('click', async () => {
+      await document.fonts.load('24px "Pacifico"');
+
+      const t = TEMPLATES.find(x => x.id === selectedTplId);
+      const ctx = exportCanvas.getContext('2d');
+      
+      const W = 380;
+      const H = 840;
+      exportCanvas.width = W;
+      exportCanvas.height = H;
+
+      // Background
+      ctx.fillStyle = t.bg;
+      ctx.fillRect(0, 0, W, H);
+
+      // Render 3 Foto & Border
+      const paddingX = 30;
+      const photoW = W - (paddingX * 2);
+      const photoH = 200;
+      const startY = 30;
+      const gapY = 20;
+
+      let loaded = 0;
+      capturedPhotos.forEach((src, idx) => {
+        const img = new Image();
+        img.onload = () => {
+          const yPos = startY + idx * (photoH + gapY);
+
+          // Border Frame
+          ctx.fillStyle = t.frameBorder;
+          ctx.fillRect(paddingX - 6, yPos - 6, photoW + 12, photoH + 12);
+
+          // Foto
+          ctx.drawImage(img, paddingX, yPos, photoW, photoH);
+          loaded++;
+
+          if (loaded === 3) {
+            // Overlay Ilustrasi Kartun SVG ke Canvas Export
+            const svgContent = THEME_ILLUSTRATIONS[t.illu];
+            if (svgContent && svgContent.trim() !== '') {
+              const fullSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 250 560" preserveAspectRatio="none">${svgContent}</svg>`;
+              const svgImg = new Image();
+              const svgBlob = new Blob([fullSvg], { type: 'image/svg+xml;charset=utf-8' });
+              const url = URL.createObjectURL(svgBlob);
+
+              svgImg.onload = () => {
+                ctx.drawImage(svgImg, 0, 0, W, H);
+                URL.revokeObjectURL(url);
+                finishExport();
+              };
+              svgImg.src = url;
+            } else {
+              finishExport();
+            }
+          }
+        };
+        img.src = src;
+      });
+
+      function finishExport() {
+        // Footer Brand Text
+        ctx.textAlign = 'center';
+        ctx.font = '30px "Pacifico", cursive';
+        ctx.fillStyle = t.text;
+        ctx.fillText(BRAND_NAME, W / 2, H - 50);
+
+        ctx.font = '13px "Poppins", sans-serif';
+        ctx.globalAlpha = 0.8;
+        ctx.fillText(todayStr, W / 2, H - 25);
+        ctx.globalAlpha = 1.0;
+
+        // Download PNG
+        const link = document.createElement('a');
+        link.download = `akira-photobooth-${t.category}-frame${t.id}.png`;
+        link.href = exportCanvas.toDataURL('image/png');
+        link.click();
+      }
+    });
+
+    // Inisialisasi
+    renderTemplateGrid('all');
+    selectTemplate(1, null);
+    initCamera();
+  </script>
+</body>
+</html>
